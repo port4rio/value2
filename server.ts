@@ -474,18 +474,17 @@ JSON形式例:
 
     if (!isPrimaryCooldown) {
       try {
-        // Primary: gemini-3.5-flash-lite をタイムアウト(8秒)で判定
+        // Primary: gemini-3.1-flash-lite をタイムアウト(8秒)で判定
         const callWithTimeout = Promise.race([
           ai.models.generateContent({
-            model: 'gemini-3.5-flash-lite',
+            model: 'gemini-3.1-flash-lite',
             contents: prompt,
             config: {
               responseMimeType: 'application/json',
-              temperature: 0.3,
             },
           }),
           new Promise<never>((_, reject) =>
-            setTimeout(() => reject(new Error('3.5-flash-lite timeout (8s)')), 8000)
+            setTimeout(() => reject(new Error('3.1-flash-lite timeout (8s)')), 8000)
           ),
         ]);
 
@@ -493,36 +492,34 @@ JSON形式例:
         aiResponseText = genResult.text || '';
       } catch (modelErr: any) {
         const errMsg = String(modelErr?.message || modelErr);
-        console.warn('Primary 3.5-flash-lite failed or timed out, quickly falling back to gemini-3.1-flash-lite:', errMsg);
-        // レート制限(429/quota)や一時高負荷(503)を検知した場合、次回から即座に3.1-flash-liteへ直接流す
+        console.warn('Primary 3.1-flash-lite failed or timed out, falling back to gemini-4-hydrogen:', errMsg);
         if (errMsg.includes('429') || errMsg.includes('quota') || errMsg.includes('RESOURCE_EXHAUSTED') || errMsg.includes('503') || errMsg.includes('high demand')) {
-          primaryCooldownUntil = Date.now() + 15 * 60 * 1000; // 15分間クールダウン
+          primaryCooldownUntil = Date.now() + 15 * 60 * 1000;
         }
       }
     } else {
-      console.log('Primary 3.5 is on cooldown. Routing directly to gemini-3.1-flash-lite.');
+      console.log('Primary 3.1-flash-lite is on cooldown. Routing directly to gemini-4-hydrogen.');
     }
 
-    // Fallback / Direct: gemini-3.1-flash-lite (高速・大容量枠)
+    // Fallback / Direct: gemini-4-hydrogen
     if (!aiResponseText) {
       try {
         const fallbackCall = Promise.race([
           ai.models.generateContent({
-            model: 'gemini-3.1-flash-lite',
+            model: 'gemini-4-hydrogen',
             contents: prompt,
             config: {
               responseMimeType: 'application/json',
-              temperature: 0.3,
             },
           }),
           new Promise<never>((_, reject) =>
-            setTimeout(() => reject(new Error('3.1-flash-lite timeout (10s)')), 10000)
+            setTimeout(() => reject(new Error('gemini-4-hydrogen timeout (10s)')), 10000)
           ),
         ]);
         const fallbackResult = await fallbackCall;
         aiResponseText = fallbackResult.text || '';
       } catch (fallbackErr: any) {
-        console.warn('Fallback gemini-3.1-flash-lite also failed:', fallbackErr?.message || fallbackErr);
+        console.warn('Fallback gemini-4-hydrogen also failed:', fallbackErr?.message || fallbackErr);
       }
     }
 
@@ -553,15 +550,24 @@ JSON形式例:
       };
     }
 
+    const undervalued = parsedDiagnosis.undervalued_reason || parsedDiagnosis.valuation_appeal || '情報取得中';
+    const dividendSust = parsedDiagnosis.dividend_sustainability || parsedDiagnosis.contrarian_appeal || '情報取得中';
+    const revaluation = parsedDiagnosis.revaluation_scenario || parsedDiagnosis.catalyst || '情報取得中';
+    const maxRisk = parsedDiagnosis.max_risk || parsedDiagnosis.risks || '情報取得中';
+
     const payload = {
       code: cleanCode,
       name: name || '',
       diagnosis: {
         business_summary: parsedDiagnosis.business_summary || '情報取得中',
-        undervalued_reason: parsedDiagnosis.undervalued_reason || parsedDiagnosis.valuation_appeal || '情報取得中',
-        dividend_sustainability: parsedDiagnosis.dividend_sustainability || parsedDiagnosis.contrarian_appeal || '情報取得中',
-        revaluation_scenario: parsedDiagnosis.revaluation_scenario || parsedDiagnosis.catalyst || '情報取得中',
-        max_risk: parsedDiagnosis.max_risk || parsedDiagnosis.risks || '情報取得中',
+        undervalued_reason: undervalued,
+        dividend_sustainability: dividendSust,
+        revaluation_scenario: revaluation,
+        max_risk: maxRisk,
+        valuation_appeal: undervalued,
+        contrarian_appeal: dividendSust,
+        catalyst: revaluation,
+        risks: maxRisk,
       },
       diagnosedDateLabel: satMeta.diagnosedDateLabel,
       nextDiagnosisLabel: satMeta.nextDiagnosisLabel,
