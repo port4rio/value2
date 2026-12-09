@@ -271,11 +271,7 @@ async function generateAiDiagnosis(
     if (forceAi) return true;
     if (newlyAddedCodes.has(s.code)) return true;
     const existing = diagnosisMap[s.code];
-    const hasValidDiagnosis = !!(
-      existing &&
-      existing.diagnosis?.business_summary &&
-      existing.diagnosis?.dividend_sustainability
-    );
+    const hasValidDiagnosis = !!(existing && existing.diagnosis?.business_summary);
     if (!hasValidDiagnosis) return true;
 
     if (isSaturday && existing.diagnosisDate) {
@@ -326,36 +322,22 @@ JSON形式例:
 
     try {
       let response: any;
-      const maxRetries = 2;
-      for (let attempt = 0; attempt <= maxRetries; attempt++) {
-        try {
-          response = await ai.models.generateContent({
-            model: 'gemini-3.1-flash-lite',
-            contents: prompt,
-            config: {
-              responseMimeType: 'application/json',
-            },
-          });
-          break;
-        } catch (primaryErr: any) {
-          const msg = String(primaryErr?.message || primaryErr);
-          const isRetryable = msg.includes('429') || msg.includes('503') || msg.includes('RESOURCE_EXHAUSTED');
-          if (isRetryable && attempt < maxRetries) {
-            const waitMs = 3000 * (attempt + 1);
-            console.warn(`⏳ Rate limit/transient error for ${s.code}, retrying in ${waitMs}ms...`);
-            await new Promise((r) => setTimeout(r, waitMs));
-            continue;
-          }
-          // Fallback to gemini-4-hydrogen
-          response = await ai.models.generateContent({
-            model: 'gemini-4-hydrogen',
-            contents: prompt,
-            config: {
-              responseMimeType: 'application/json',
-            },
-          });
-          break;
-        }
+      try {
+        response = await ai.models.generateContent({
+          model: 'gemini-3.1-flash-lite',
+          contents: prompt,
+          config: {
+            responseMimeType: 'application/json',
+          },
+        });
+      } catch {
+        response = await ai.models.generateContent({
+          model: 'gemini-4-hydrogen',
+          contents: prompt,
+          config: {
+            responseMimeType: 'application/json',
+          },
+        });
       }
 
       const text = response?.text?.trim() || '';
@@ -371,16 +353,25 @@ JSON形式例:
             }
           }
           if (parsed && (parsed.business_summary || parsed.undervalued_reason || parsed.valuation_appeal)) {
+            const undervalued = parsed.undervalued_reason || parsed.valuation_appeal || '';
+            const dividendSust = parsed.dividend_sustainability || parsed.contrarian_appeal || '';
+            const revaluation = parsed.revaluation_scenario || parsed.catalyst || '';
+            const maxRisk = parsed.max_risk || parsed.risks || '';
+
             diagnosisMap[s.code] = {
               code: s.code,
               name: s.name,
               diagnosisDate: todayStr,
               diagnosis: {
                 business_summary: parsed.business_summary || '',
-                undervalued_reason: parsed.undervalued_reason || parsed.valuation_appeal || '',
-                dividend_sustainability: parsed.dividend_sustainability || parsed.contrarian_appeal || '',
-                revaluation_scenario: parsed.revaluation_scenario || parsed.catalyst || '',
-                max_risk: parsed.max_risk || parsed.risks || '',
+                undervalued_reason: undervalued,
+                dividend_sustainability: dividendSust,
+                revaluation_scenario: revaluation,
+                max_risk: maxRisk,
+                valuation_appeal: undervalued,
+                contrarian_appeal: dividendSust,
+                catalyst: revaluation,
+                risks: maxRisk,
               },
             };
             console.log(`✅ AI Diagnosis completed for [${s.code}] ${s.name}`);
@@ -393,7 +384,7 @@ JSON形式例:
       console.warn(`AI diagnosis error for ${s.code}:`, err.message || err);
     }
 
-    await new Promise((r) => setTimeout(r, 1000));
+    await new Promise((r) => setTimeout(r, 600));
   }
 
   fs.writeFileSync(AI_FILE, JSON.stringify(diagnosisMap, null, 2), 'utf-8');
