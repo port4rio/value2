@@ -550,24 +550,15 @@ JSON形式例:
       };
     }
 
-    const undervalued = parsedDiagnosis.undervalued_reason || parsedDiagnosis.valuation_appeal || '情報取得中';
-    const dividendSust = parsedDiagnosis.dividend_sustainability || parsedDiagnosis.contrarian_appeal || '情報取得中';
-    const revaluation = parsedDiagnosis.revaluation_scenario || parsedDiagnosis.catalyst || '情報取得中';
-    const maxRisk = parsedDiagnosis.max_risk || parsedDiagnosis.risks || '情報取得中';
-
     const payload = {
       code: cleanCode,
       name: name || '',
       diagnosis: {
         business_summary: parsedDiagnosis.business_summary || '情報取得中',
-        undervalued_reason: undervalued,
-        dividend_sustainability: dividendSust,
-        revaluation_scenario: revaluation,
-        max_risk: maxRisk,
-        valuation_appeal: undervalued,
-        contrarian_appeal: dividendSust,
-        catalyst: revaluation,
-        risks: maxRisk,
+        undervalued_reason: parsedDiagnosis.undervalued_reason || parsedDiagnosis.valuation_appeal || '情報取得中',
+        dividend_sustainability: parsedDiagnosis.dividend_sustainability || parsedDiagnosis.contrarian_appeal || '情報取得中',
+        revaluation_scenario: parsedDiagnosis.revaluation_scenario || parsedDiagnosis.catalyst || '情報取得中',
+        max_risk: parsedDiagnosis.max_risk || parsedDiagnosis.risks || '情報取得中',
       },
       diagnosedDateLabel: satMeta.diagnosedDateLabel,
       nextDiagnosisLabel: satMeta.nextDiagnosisLabel,
