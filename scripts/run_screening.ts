@@ -340,7 +340,7 @@ JSON形式例:
         });
       }
 
-      const text = response?.text?.trim() || '';
+      const text = response.text?.trim() || '';
       if (text) {
         try {
           let parsed: any;
@@ -353,25 +353,16 @@ JSON形式例:
             }
           }
           if (parsed && (parsed.business_summary || parsed.undervalued_reason || parsed.valuation_appeal)) {
-            const undervalued = parsed.undervalued_reason || parsed.valuation_appeal || '';
-            const dividendSust = parsed.dividend_sustainability || parsed.contrarian_appeal || '';
-            const revaluation = parsed.revaluation_scenario || parsed.catalyst || '';
-            const maxRisk = parsed.max_risk || parsed.risks || '';
-
             diagnosisMap[s.code] = {
               code: s.code,
               name: s.name,
               diagnosisDate: todayStr,
               diagnosis: {
                 business_summary: parsed.business_summary || '',
-                undervalued_reason: undervalued,
-                dividend_sustainability: dividendSust,
-                revaluation_scenario: revaluation,
-                max_risk: maxRisk,
-                valuation_appeal: undervalued,
-                contrarian_appeal: dividendSust,
-                catalyst: revaluation,
-                risks: maxRisk,
+                undervalued_reason: parsed.undervalued_reason || parsed.valuation_appeal || '',
+                dividend_sustainability: parsed.dividend_sustainability || parsed.contrarian_appeal || '',
+                revaluation_scenario: parsed.revaluation_scenario || parsed.catalyst || '',
+                max_risk: parsed.max_risk || parsed.risks || '',
               },
             };
             console.log(`✅ AI Diagnosis completed for [${s.code}] ${s.name}`);
