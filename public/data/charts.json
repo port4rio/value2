@@ -19212,7 +19212,7 @@
         "timestamp": 1796947200000,
         "open": 343,
         "high": 344,
-        "low": 336,
+        "low": 334,
         "close": 340,
         "volume": 166300
       }
@@ -30516,6 +30516,15 @@
         "low": 3900,
         "close": 3930,
         "volume": 3000
+      },
+      {
+        "date": "2026-12-11",
+        "timestamp": 1796947200000,
+        "open": 3930,
+        "high": 3930,
+        "low": 3930,
+        "close": 3930,
+        "volume": 0
       }
     ],
     "highPrice": 4400,
@@ -30524,7 +30533,7 @@
     "periodChange": 280,
     "periodChangePercent": 7.67,
     "startDate": "2026-06-11",
-    "endDate": "2026-12-10",
+    "endDate": "2026-12-11",
     "fromCache": true
   },
   "2053": {
@@ -71229,7 +71238,7 @@
         "timestamp": 1796947200000,
         "open": 2781,
         "high": 2794,
-        "low": 2746,
+        "low": 2741,
         "close": 2749,
         "volume": 38000
       }
@@ -76883,7 +76892,7 @@
         "date": "2026-12-11",
         "timestamp": 1796947200000,
         "open": 2480,
-        "high": 2499,
+        "high": 2497,
         "low": 2433,
         "close": 2441,
         "volume": 100800
@@ -97242,7 +97251,7 @@
         "timestamp": 1796947200000,
         "open": 2723,
         "high": 2749,
-        "low": 2683,
+        "low": 2680,
         "close": 2680,
         "volume": 36900
       }
@@ -127778,7 +127787,7 @@
         "date": "2026-12-11",
         "timestamp": 1796947200000,
         "open": 1850,
-        "high": 1862,
+        "high": 1861,
         "low": 1836,
         "close": 1836,
         "volume": 113700
@@ -194502,6 +194511,15 @@
         "low": 2477,
         "close": 2478,
         "volume": 1300
+      },
+      {
+        "date": "2026-12-11",
+        "timestamp": 1796947200000,
+        "open": 2478,
+        "high": 2478,
+        "low": 2478,
+        "close": 2478,
+        "volume": 0
       }
     ],
     "highPrice": 2636,
@@ -194510,7 +194528,7 @@
     "periodChange": -73,
     "periodChangePercent": -2.86,
     "startDate": "2026-06-11",
-    "endDate": "2026-12-10",
+    "endDate": "2026-12-11",
     "fromCache": true
   },
   "7095": {
@@ -242001,7 +242019,7 @@
         "timestamp": 1796947200000,
         "open": 542,
         "high": 545,
-        "low": 540,
+        "low": 542,
         "close": 542,
         "volume": 51900
       }
